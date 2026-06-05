@@ -1,0 +1,31 @@
+---
+- name: Install Docker and Deploy Nginx Container
+  hosts: webservers
+  become: yes
+
+  tasks:
+
+    - name: Update package cache
+      apt:
+        update_cache: yes
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Start Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Pull Nginx image
+      command: docker pull nginx
+
+    - name: Remove old container
+      command: docker rm -f nginx-container
+      ignore_errors: yes
+
+    - name: Run Nginx container
+      command: docker run -d --name nginx-container -p 80:80 nginx
